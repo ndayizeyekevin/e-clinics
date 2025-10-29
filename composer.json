@@ -1,0 +1,10 @@
+{
+    "name": "kevin/dams",
+    "description": "Eclinics",
+    "autoload": {
+        "psr-4": {
+            "Kevin\\Dams\\": "src/"
+        }
+    },
+    "require": {}
+}

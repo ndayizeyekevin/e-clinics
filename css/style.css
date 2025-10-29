@@ -1,0 +1,176 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.form input, 
+.form select, 
+.form textarea {
+    border: 2px solid grey !important; /* 2px solid grey border */
+    border-radius: 4px !important;
+    transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Smooth effect */
+}
+
+/* Highlight on hover */
+.form input:hover, 
+.form select:hover, 
+.form textarea:hover {
+    border-color: green !important;
+}
+.form a,
+#contactForm a {
+    color: #0d6efd !important;
+    font-weight: bold;
+}
+
+.form a:hover,
+#contactForm a:hover {
+    color: #198754 !important;
+    /* font-weight: bold; */
+    text-decoration: underline ;
+}
+
+
+/* Highlight on focus */
+.form input:focus, 
+.form select:focus, 
+.form textarea:focus {
+    border-color: blue !important; /* Change border to blue */
+    box-shadow: 0 0 8px rgba(0, 0, 255, 0.5) !important; /* Blue glow effect */
+    outline: none; /* Remove default browser outline */
+}
+
+
+
+/* Footer */
+.site-footer p,
+.site-footer li {
+    color: #fff;
+    
+    
+}
+
+.site-footer h5 {
+    color: #0d6efd;
+    
+}
+
+/* Styling for Social Icons */
+.social-icon a {
+    color: white; /* Default color */
+    font-size: 24px; /* Adjust icon size */
+    margin-right: 10px;
+    transition: color 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+/* Hover Effects with Specific Colors */
+.social-icon a:hover {
+    transform: scale(1.2); /* Slight zoom effect */
+}
+
+.social-icon .bi-facebook:hover {
+    /* background-color: #fff; */
+    color: #00f; /* Facebook blue */
+}
+
+
+
+.social-icon .bi-linkedin:hover {
+    color: #005b8a; /* Darker LinkedIn blue for hover effect */
+    transform: scale(1.2); /* Slight scale-up effect */
+  }
+
+.social-icon .bi-twitter:hover {
+    color: #1DA1F2; /* Twitter light blue */
+}
+
+.social-icon .bi-instagram:hover {
+    color: #E1306C; /* Instagram pink */
+}
+
+.social-icon .bi-youtube:hover {
+    color: #FF0000; /* YouTube red */
+}
+
+
+/* CSS for Scroll to Top button */
+#scrollToTopBtn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: none;
+    width: 50px;
+    height: 50px;
+    color: white;
+    background-color: #04f;
+    text-align: center;
+    padding-top: 5px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 30px;
+    z-index: 1000;
+}
+
+
+
+#scrollToTopBtn:hover {
+    background-color: #000;
+}
+
+
+/* Contact Icon style */
+.contact-info i{
+    color: #ffc107;
+}
+
+/* Footer Shadow top */
+.shadow-top {
+  box-shadow: 0 -4px 6px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+
+/* Footer links */
+#menu a:hover {
+    color:#ffc107 ;
+    text-decoration: none !important;
+}
+
+/* Contact Form */
+.contact-header p,
+.contact-info p {
+    color: #000 !important;
+}
+
+
+/* Gallery class*/
+
+
+
+/* For screens up to 600px (e.g., mobile devices) */
+@media screen and (max-width: 600px) {
+    .hero {
+        margin-top: 5vh !important;
+    }
+
+    .carousel-slides img {
+        width: 100% !important;
+        height: 250px !important;
+        object-fit: cover !important;
+        border-radius: 8px !important;
+    }
+}
+
+/* For screens larger than 600px (e.g., tablets and desktops) */
+@media screen and (min-width: 601px) {
+    .hero {
+        margin-top: 15vh !important;
+    }
+}
+
+
+
+#pageSpinner {
+  transition: opacity 0.3s ease;
+}

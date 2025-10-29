@@ -1,0 +1,348 @@
+<?php 
+session_start();
+error_reporting(0);
+
+// Make sure only an admin is allowed
+if (!isset($_SESSION['damsid']) && $_SESSION['role'] != 'admin') {
+  header('location: /dams/logout.php');
+  exit;
+} else {
+	require_once '../../includes/dbconnection.php';
+	$connection = $dbh;
+	try {
+	// Fetch doctor specializations from the database
+
+	$stmt_specialization = $connection->prepare("SELECT ID, Specialization FROM tblspecialization ORDER BY Specialization");
+	$stmt_specialization->execute();
+	$specialization = $stmt_specialization->fetchAll(PDO::FETCH_ASSOC);
+	} catch (PDOException $e) {
+	// Log the error and display a generic message
+	error_log("Database Error: " . $e->getMessage());
+	echo "An error occurred while fetching data. Please try again later.";
+	exit();
+	}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <link rel="icon" href="/dams/images/logo.jpg" type="image/x-icon">
+  <!-- Fonts and Icons -->
+  <link rel="stylesheet" href="/dams/assets/libs/bower/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/dams/assets/libs/bower/material-design-iconic-font/dist/css/material-design-iconic-font.css">
+  <!-- Core and Vendor CSS -->
+  <link rel="stylesheet" href="/dams/assets/libs/bower/animate.css/animate.min.css">
+  <link rel="stylesheet" href="/dams/assets/libs/bower/fullcalendar/dist/fullcalendar.min.css">
+  <link rel="stylesheet" href="/dams/assets/libs/bower/perfect-scrollbar/css/perfect-scrollbar.css">
+  <link rel="stylesheet" href="/dams/assets/assets/css/bootstrap.css">
+  <link rel="stylesheet" href="/dams/assets/assets/css/core.css">
+  <link rel="stylesheet" href="/dams/assets/assets/css/app.css">
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:400,500,600,700,800,900,300">
+  <!-- Breakpoints.js -->
+  <script src="/dams/assets/libs/bower/breakpoints.js/dist/breakpoints.min.js"></script>
+  <script>
+    Breakpoints();
+  </script>
+  
+  <style>
+    body {
+      background: #f8f9fa;
+      
+    }
+    .registration-container {
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .feedback {
+      font-size: 0.9em;
+    }
+    .feedback.error {
+      color: red;
+    }
+    .feedback.success {
+      color: green;
+    }
+    .alert-fixed {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1050;
+    }
+    /* Spinner overlay styling */
+    .spinner-overlay {
+      display: none; /* Initially hidden */
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="menubar-left menubar-unfold menubar-light theme-primary">
+  <!-- Header -->
+  <?php include_once('../includes/header.php'); ?>
+  <!-- Sidebar -->
+  <?php include_once('../includes/sidebar.php'); ?>
+
+  <!-- Main Content Area -->
+  <main id="app-main" class="app-main">
+		<?php
+		// Display the registration status alert if set
+		if (isset($_SESSION['registration_status'])) {
+			$status = $_SESSION['registration_status']['type'];
+			$message = $_SESSION['registration_status']['message'];
+			$alertClass = ($status === 'success') ? 'alert-success' : 'alert-danger';
+			echo "<div id='sessionAlert' class='alert $alertClass alert-fixed alert-dismissible fade show' role='alert'>
+					$message
+					<button type='button' class='btn-close' data-bs-dismiss='alert' aria-label='Close'></button>
+					</div>";
+			unset($_SESSION['registration_status']);
+		}
+		?>
+
+		<div class="container registration-container" style="min-height: 100vh;">
+			<h2 class="text-center mb-4">User Registration</h2>
+			<!-- The form posts to register.php -->
+			<form id="registrationForm" method="post" action="register.php">
+
+			<div class="mb-5">
+				<label for="role" class="form-label">Role  <span class="text-danger">*</span></label>
+				<select id="role" name="role" class="form-control" onchange="toggleFields()" required>
+				<option value="" disabled selected>Select Role</option>
+				<option value="admin">Administrator</option>
+				<option value="appointment_verifier">Appointment Confirmation Officer</option>
+				<option value="doctor">Doctor</option>
+				</select>
+			</div>
+
+			<!-- Pharmacy ID (for pharmacy_admin) -->
+			<div class="mb-3" id="doctorField" style="display:none;">
+				<label for="doctor" class="form-label">Specialization <span class="text-danger">*</span></label>
+				<select id="doctor" name="doctor" class="form-control" required>
+					<option value="" disabled selected>Select Specialization</option>
+					<?php
+					if ($specialization) {
+						foreach ($specialization as $special) {
+							echo '<option value="' . htmlspecialchars($special['ID']) . '">' . htmlspecialchars($special['Specialization']) . '</option>';
+						}
+					} else {
+						echo '<option value="" disabled>No Specializations Available</option>';
+					}
+					?>
+				</select>
+			</div>
+			<!-- Full Name -->
+			<div class="mb-3" id="fullNameField" style='display: none;'>
+				<label for="fullName" class="form-label">Full Name  <span class="text-danger">*</span></label>
+				<input type="text" id="fullName" name="fullName" class="form-control" required>
+			</div>
+			
+			<div class="mb-3" id="firstNameField">
+				<label for="firstName" class="form-label">First Name  <span class="text-danger">*</span></label>
+				<input type="text" id="firstName" name="firstName" class="form-control" required>
+			</div>
+		
+			<div class="mb-3" id="lastNameField">
+				<label for="lastName" class="form-label">Last Name  <span class="text-danger">*</span></label>
+				<input type="text" id="lastName" name="lastName" class="form-control" required>
+			</div>
+		
+			<div class="mb-3">
+				<label for="dob" class="form-label">Date of Birth  <span class="text-danger">*</span></label>
+				<input type="date" id="dob" name="dob" class="form-control" required>
+			</div>
+		
+			<div class="mb-3">
+				<label for="gender" class="form-label">Gender  <span class="text-danger">*</span></label>
+				<select id="gender" name="gender" class="form-control" required>
+				<option value="" disabled selected class="text-primary">Select Gender</option>
+				<option value="Female">Female</option>
+				<option value="Male">Male</option>
+				</select>
+			</div>
+		
+			<div class="mb-3" id="usernameField">
+				<label for="username" class="form-label">Username  <span class="text-danger">*</span></label>
+				<input type="text" id="username" name="username" class="form-control" required>
+			</div>
+		
+			<div class="mb-3">
+				<label for="telephone" class="form-label">Telephone  <span class="text-danger">*</span></label>
+				<input type="tel" id="telephone" name="telephone" placeholder="0787777777" class="form-control" required>
+				<div id="telephoneFeedback" class="feedback"></div>
+			</div>
+		
+			<div class="mb-3">
+				<label for="email" class="form-label">Email  <span class="text-danger">*</span></label>
+				<input type="email" id="email" name="email" class="form-control" required>
+				<div id="emailFeedback" class="feedback"></div>
+			</div>
+		
+
+			<!-- Hidden resetKey field -->
+			<input type="hidden" id="resetKey" name="resetKey" value="">
+		
+			<div class="d-grid" style="margin-top: 7px;">
+				<button type="submit" class="form-control btn btn-primary">Register</button>
+			</div>
+			</form>
+		</div>
+		
+		<!-- Spinner overlay (Note: No "d-flex" class here) -->
+		<div id="spinnerOverlay" class="spinner-overlay">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+		<p class="text-primary">Processing... Please wait...</p>
+		</div>
+
+    <!-- Footer -->
+    <?php include_once('../includes/footer.php'); ?>
+</main>
+
+  <!-- Customizer (optional) -->
+  <?php include_once('../includes/customizer.php'); ?>
+
+  <!-- Core JS Libraries -->
+  <script src="/dams/assets/libs/bower/jquery/dist/jquery.js"></script>
+  <script src="/dams/assets/libs/bower/jquery-ui/jquery-ui.min.js"></script>
+  <script src="/dams/assets/libs/bower/jQuery-Storage-API/jquery.storageapi.min.js"></script>
+  <script src="/dams/assets/libs/bower/bootstrap-sass/assets/javascripts/bootstrap.js"></script>
+  <script src="/dams/assets/libs/bower/jquery-slimscroll/jquery.slimscroll.js"></script>
+  <script src="/dams/assets/libs/bower/perfect-scrollbar/js/perfect-scrollbar.jquery.js"></script>
+  <script src="/dams/assets/libs/bower/PACE/pace.min.js"></script>
+  <!-- App Scripts -->
+  <script src="/dams/assets/assets/js/library.js"></script>
+  <script src="/dams/assets/assets/js/plugins.js"></script>
+  <script src="/dams/assets/assets/js/app.js"></script>
+  <script src="/dams/assets/libs/bower/moment/moment.js"></script>
+  <script src="/dams/assets/libs/bower/fullcalendar/dist/fullcalendar.min.js"></script>
+  <script src="/dams/assets/assets/js/fullcalendar.js"></script>
+  <!-- Chart.js Initialization -->
+  <!-- Bootstrap JS Bundle CDN (includes Popper) -->
+<script src="/dams/js/bootstrap.bundle.min.js"></script>
+<script>
+
+  // Toggle Fields Based on Role Selection in Register Admin Modal
+  function toggleFields() {
+        const role = document.getElementById('role').value;
+        const Doctor = document.getElementById('doctorField');
+        const FirstName = document.getElementById('firstNameField');
+        const LastName = document.getElementById('lastNameField');
+        const FullName = document.getElementById('fullNameField');
+        
+
+        if (role == 'doctor') {
+          // Enable showing doctor's unique field
+          Doctor.style.display = 'block';
+          FullName.style.display = 'block';
+          FirstName.style.display = 'none';
+          LastName.style.display = 'none';
+          // Disable showing other user's unique field
+          document.getElementById('firstName').required = false;
+          document.getElementById('lastName').required = false;
+          document.getElementById('doctor').required = true;
+          document.getElementById('fullName').required = true;
+        } else {
+
+          // Disable showing doctor's unique field
+          Doctor.style.display = 'none';
+          FullName.style.display = 'none';
+          document.getElementById('doctor').required = false;
+          document.getElementById('fullName').required = false;
+          // Enable showing other user's unique field
+          FirstName.style.display = 'block';
+          LastName.style.display = 'block';
+          document.getElementById('firstNameField').required = true;
+          document.getElementById('lastNameField').required = true;
+
+        }
+    }
+
+
+
+
+  // Auto-hide the session alert after 5 seconds
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      var alertElem = document.getElementById('sessionAlert');
+      if (alertElem) {
+        alertElem.classList.remove('show');
+        // Optionally, remove the element from the DOM after fade out (after 500ms)
+        setTimeout(function(){ alertElem.remove(); }, 5000);
+      }
+    }, 5000);
+  });
+  // Regular expressions for validations:
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phonePattern = /^\+?[0-9]{10}$/;
+  
+  const emailField = document.getElementById('email');
+  const emailFeedback = document.getElementById('emailFeedback');
+  emailField.addEventListener('input', function() {
+    if (!emailPattern.test(emailField.value)) {
+      emailFeedback.textContent = "Invalid email address.";
+      emailFeedback.classList.remove('success');
+      emailFeedback.classList.add('error');
+    } else {
+      emailFeedback.textContent = "Valid email.";
+      emailFeedback.classList.remove('error');
+      emailFeedback.classList.add('success');
+    }
+  });
+  
+  const telephoneField = document.getElementById('telephone');
+  const telephoneFeedback = document.getElementById('telephoneFeedback');
+  telephoneField.addEventListener('input', function() {
+    if (!phonePattern.test(telephoneField.value)) {
+      telephoneFeedback.textContent = "Enter exactly 10 digits starting with 0";
+      telephoneFeedback.classList.remove('success');
+      telephoneFeedback.classList.add('error');
+    } else {
+      telephoneFeedback.textContent = "Valid telephone number.";
+      telephoneFeedback.classList.remove('error');
+      telephoneFeedback.classList.add('success');
+    }
+  });
+  
+  
+  
+  
+  
+  document.getElementById('registrationForm').addEventListener('submit', function(event) {
+    let valid = true;
+    if (!emailPattern.test(emailField.value)) { valid = false; }
+    if (!phonePattern.test(telephoneField.value)) { valid = false; }
+    if (!validatePasswords()) { valid = false; }
+  
+    if (!valid) {
+      event.preventDefault();
+    } else {
+      // Generate a random reset key
+      document.getElementById('resetKey').value = Math.random().toString(36).substring(2, 15);
+      // Delay showing the spinner slightly so form submission starts properly
+      setTimeout(function() {
+        // Add the d-flex class dynamically to show the overlay as flex
+        var spinner = document.getElementById('spinnerOverlay');
+        spinner.classList.add('d-flex');
+        spinner.style.display = "flex";
+      }, 50);
+    }
+  });
+</script>
+</body>
+</html>
+<?php
+}
+?>
